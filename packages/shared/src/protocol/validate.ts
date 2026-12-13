@@ -2,7 +2,7 @@
 // 화면에서 단추를 숨기는 것은 편의일 뿐이고, 믿는 곳은 여기뿐입니다(SPEC 3, 10).
 
 import { CAPS, asString, isObject } from "../model/schema";
-import type { Role } from "../model/types";
+import { isCueKind, isNoticeKind, type Role } from "../model/types";
 import { MAX_MESSAGE_BYTES, type ClientMessage, type Entity } from "./messages";
 
 export const ERR = {
@@ -17,6 +17,9 @@ export const ERR = {
 } as const;
 
 export type ErrorCode = (typeof ERR)[keyof typeof ERR];
+
+/** 접속 코드의 모양. 여섯 자리 숫자입니다(SPEC 10). */
+export const CODE_RE = /^\d{6}$/;
 
 export interface ParseError {
   code: ErrorCode;
@@ -108,15 +111,26 @@ export function parseClientMessage(raw: string): ClientMessage | ParseError {
       return { t: "ping", payload: {} };
     case "notice": {
       const targets = Array.isArray(p.targets) ? p.targets.filter(isRole) : [];
+      const kind = isNoticeKind(p.kind) ? p.kind : "announce";
+      const text = asString(p.text, CAPS.MAX_STR * 4);
+      if (!text.trim()) {
+        return { code: ERR.BAD_MESSAGE, message: "내용이 비어 있습니다." };
+      }
       return {
         t: "notice",
         payload: {
+          kind,
           level: p.level === "urgent" ? "urgent" : "normal",
-          text: asString(p.text, CAPS.MAX_STR * 4),
+          text,
           targets: targets.length ? targets : [...ROLES],
+          // 지시 종류는 지시일 때만 받습니다.
+          cueKind: kind === "cue" && isCueKind(p.cueKind) ? p.cueKind : undefined,
+          itemId: asString(p.itemId, 40) || null,
         },
       };
     }
+    case "noticeClose":
+      return { t: "noticeClose", payload: { noticeId: asString(p.noticeId, 40) } };
     case "publish":
       // 내용 검증은 서버가 migrate로 합니다. 여기서는 모양만 봅니다.
       if (!isObject(p.snapshot)) {
@@ -158,6 +172,8 @@ export function canDo(
   // 직접 닫아야 하므로 표시 화면에도 허용합니다(SPEC 4.2).
   if (msg.t === "ack") return true;
   if (role === "display") return false;
+  // 운영팀(staff)도 타임테이블은 고칠 수 있습니다. 서버가 타임테이블만 반영합니다.
+  if (msg.t === "publish") return true;
   if (msg.t === "itemStart" || msg.t === "itemEnd") {
     const owner = ctx.ownerOf?.(msg.payload.itemId) ?? null;
     if (!owner) return false;
