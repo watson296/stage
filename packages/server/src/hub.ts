@@ -52,9 +52,14 @@ export class Hub {
    * 공지는 호스트가 만들고 확인 기록도 호스트가 가집니다. 올린 내용으로 덮으면
    * 방금 보낸 공지가 사라지므로 공지만 호스트 것을 지킵니다.
    */
-  publish(raw: unknown): string[] {
+  publish(raw: unknown, role: Role = "operator"): string[] {
     const notices = this.doc.notices;
     const { event, warnings } = sanitizeEvent(raw);
+    if (role !== "operator") {
+      // 운영 팀은 타임테이블만 반영합니다. 도면 등은 호스트 것을 지킵니다.
+      this.doc = { ...this.doc, timetable: event.timetable };
+      return warnings;
+    }
     this.doc = event;
     this.doc.notices = notices;
     return warnings;

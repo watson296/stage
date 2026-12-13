@@ -78,7 +78,7 @@ describe("접속 코드", () => {
 function docWithItem(): Event {
   const ev = emptyEvent();
   ev.timetable.items = [
-    { ...newTimetableItem("it-1", "show", "13:00", 30), owner: "김수윤" },
+    { ...newTimetableItem("it-1", "show", "13:00", 30), owner: "홍길동" },
     newTimetableItem("it-2", "changeover", "13:30", 10),
   ];
   return ev;
@@ -146,7 +146,7 @@ describe("호스트 상태", () => {
 
   it("담당자를 찾아 줍니다", () => {
     const hub = new Hub(docWithItem());
-    expect(hub.ownerOf("it-1")).toBe("김수윤");
+    expect(hub.ownerOf("it-1")).toBe("홍길동");
     expect(hub.ownerOf("없음")).toBeNull();
   });
 });
@@ -251,7 +251,7 @@ describe("실시간 연결", () => {
   it("스태프는 자기가 담당인 순서만 시작할 수 있습니다", async () => {
     host = await startHost({ port: 0, doc: docWithItem(), address: "127.0.0.1" });
     const port = (host.server.address() as { port: number }).port;
-    const ws = await hello(port, host.codes.staff, "staff", "김수윤");
+    const ws = await hello(port, host.codes.staff, "staff", "홍길동");
     await next(ws, "welcome");
 
     ws.send(JSON.stringify({ t: "itemStart", payload: { itemId: "it-2" } }));

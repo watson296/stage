@@ -373,7 +373,7 @@ function attach(
         break;
       }
       case "publish": {
-        const warnings = hub.publish(msg.payload.snapshot);
+        const warnings = hub.publish(msg.payload.snapshot, role ?? "display");
         hub.broadcast({
           t: "snapshot",
           payload: { serverTime: new Date().toISOString(), snapshot: hub.snapshot() },

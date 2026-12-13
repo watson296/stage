@@ -106,9 +106,9 @@ describe("역할별 권한", () => {
   it("스태프는 공지 확인과 자기 담당 순서만 바꿉니다", () => {
     expect(canDo("staff", ack)).toBe(true);
     expect(canDo("staff", patch)).toBe(false);
-    const ctx = { ownerOf: () => "김수윤", deviceName: "김수윤" };
+    const ctx = { ownerOf: () => "홍길동", deviceName: "홍길동" };
     expect(canDo("staff", start, ctx)).toBe(true);
-    expect(canDo("staff", start, { ownerOf: () => "다른 사람", deviceName: "김수윤" })).toBe(false);
+    expect(canDo("staff", start, { ownerOf: () => "다른 사람", deviceName: "홍길동" })).toBe(false);
     // 담당이 비어 있으면 아무도 못 바꿉니다.
     expect(canDo("staff", start, { ownerOf: () => "", deviceName: "" })).toBe(false);
   });

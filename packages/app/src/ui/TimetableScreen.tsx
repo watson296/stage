@@ -9,7 +9,7 @@ import {
 } from "@stage-planner/shared";
 import * as S from "../state/appState";
 import * as T from "../state/ttState";
-import { myRole, readOnly, sendItemEnd, sendItemStart } from "../net/client";
+import { myRole, timetableReadOnly as readOnly, sendItemEnd, sendItemStart } from "../net/client";
 
 /** 글자 입력. 고치는 동안을 되돌리기 한 단계로 묶습니다. */
 function textHandlers(apply: (v: string) => void) {

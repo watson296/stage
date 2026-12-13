@@ -172,6 +172,8 @@ export function canDo(
   // 직접 닫아야 하므로 표시 화면에도 허용합니다(SPEC 4.2).
   if (msg.t === "ack") return true;
   if (role === "display") return false;
+  // 운영팀(staff)도 타임테이블은 고칠 수 있습니다. 서버가 타임테이블만 반영합니다.
+  if (msg.t === "publish") return true;
   if (msg.t === "itemStart" || msg.t === "itemEnd") {
     const owner = ctx.ownerOf?.(msg.payload.itemId) ?? null;
     if (!owner) return false;

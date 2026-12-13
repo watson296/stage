@@ -245,7 +245,7 @@ function applyPatched(
 
 // ── 내보내기 ─────────────────────────────────────────────────────────────────
 export function publishNow(): void {
-  if (myRole.value !== "operator") return;
+  if (myRole.value !== "operator" && myRole.value !== "staff") return;
   send({ t: "publish", payload: { snapshot: store.get() } });
 }
 
@@ -308,13 +308,18 @@ export function readOnly(): boolean {
   return !canEdit();
 }
 
+/** 타임테이블은 FOH와 운영팀 모두 고칠 수 있습니다. */
+export function timetableReadOnly(): boolean {
+  return !(connState.value === "offline" || myRole.value === "operator" || myRole.value === "staff");
+}
+
 /**
  * 운영자가 고친 것을 호스트에 올립니다. 항목 단위 patch 대신 통째로 올리는
  * 이유는, 도면 편집이 한 번에 여러 항목을 건드리고 운영자가 보통 한 명이기
  * 때문입니다. 여럿이 같은 항목을 고치는 경우는 patch와 rev로 거릅니다.
  */
 store.subscribe(() => {
-  if (applyingRemote || connState.value !== "online" || myRole.value !== "operator") return;
+  if (applyingRemote || connState.value !== "online" || (myRole.value !== "operator" && myRole.value !== "staff")) return;
   if (publishTimer) clearTimeout(publishTimer);
   publishTimer = window.setTimeout(() => {
     publishTimer = 0;

@@ -54,7 +54,7 @@ function ConnectPanel({ role }: { role: AppRole }) {
         <label class="pa-num">
           <span>이 기기 이름</span>
           <input class="inp" type="text" id="startName" ref={name}
-            placeholder={role === "greenroom" ? "예: 대기실 TV" : "예: 김수윤"} />
+            placeholder={role === "greenroom" ? "예: 대기실 TV" : "예: 무대 담당 1"} />
         </label>
       </div>
       <div class="pa-row">
