@@ -120,6 +120,7 @@ export interface StagePlan {
 export type TimetableKind =
   | "rehearsal"
   | "soundcheck"
+  | "setup"
   | "show"
   | "changeover"
   | "break"

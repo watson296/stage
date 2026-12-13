@@ -64,6 +64,10 @@ export function addItem(kind: TimetableKind): void {
     doc.timetable.items.push(newTimetableItem(id, kind, start));
   });
   selectedId.value = id;
+  // 기타는 이름을 직접 적어야 하므로 입력칸으로 바로 갑니다.
+  if (kind === "other") {
+    setTimeout(() => document.querySelector<HTMLInputElement>(`#row-${id} input[type=text]`)?.focus(), 50);
+  }
 }
 
 export function removeItem(id: string): void {

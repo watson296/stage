@@ -14,6 +14,7 @@ export interface TimetableKindInfo {
 export const TIMETABLE_KINDS: TimetableKindInfo[] = [
   { kind: "rehearsal", name: "리허설", tone: "mid" },
   { kind: "soundcheck", name: "사운드체크", tone: "mid" },
+  { kind: "setup", name: "세팅", tone: "mid" },
   { kind: "show", name: "공연", tone: "strong" },
   { kind: "changeover", name: "전환", tone: "weak" },
   { kind: "break", name: "휴식", tone: "weak" },
@@ -21,7 +22,7 @@ export const TIMETABLE_KINDS: TimetableKindInfo[] = [
 ];
 
 export function timetableKindInfo(kind: TimetableKind): TimetableKindInfo {
-  return TIMETABLE_KINDS.find((k) => k.kind === kind) ?? TIMETABLE_KINDS[5];
+  return TIMETABLE_KINDS.find((k) => k.kind === kind) ?? TIMETABLE_KINDS[TIMETABLE_KINDS.length - 1];
 }
 
 export function isTimetableKind(v: unknown): v is TimetableKind {
@@ -168,7 +169,8 @@ export function newTimetableItem(
   return {
     id,
     kind,
-    title: timetableKindInfo(kind).name,
+    // 기타는 이름을 직접 적게 비워 둡니다.
+    title: kind === "other" ? "" : timetableKindInfo(kind).name,
     plannedStart,
     durationMin,
     owner: "",

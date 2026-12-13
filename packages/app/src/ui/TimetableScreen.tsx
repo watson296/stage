@@ -136,7 +136,8 @@ function Row({ row, plans }: { row: ScheduledRow; plans: { id: string; name: str
           </select>
         </td>
         <td>
-          <input class="inp wide" type="text" value={it.title} placeholder="순서 이름"
+          <input class="inp wide" type="text" value={it.title}
+            placeholder={it.kind === "other" ? "직접 입력 (예: 인터뷰)" : "순서 이름"}
             {...textHandlers((v) => T.setTitle(it.id, v))} />
         </td>
         <td>
